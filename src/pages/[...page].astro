@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import {docs,domains,url,topicGraph} from '../lib/library';
 import {getEntry,render} from 'astro:content';
 import fs from 'node:fs';
+
 export function getStaticPaths(){
- const pages=['library','map','domains',...topicGraph.nodes.map(n=>'topics/'+n.id),...domains.flatMap(c=>['domains/'+c.id,...c.segments.map(s=>'domains/'+c.id+'/'+s.id)]),...docs.map(d=>d.route.replace(/\/$/,''))];
- return pages.map(page=>({params:{page}}));
+  const routes=['library','map','domains',...topicGraph.nodes.map(n=>'topics/'+n.id),...domains.flatMap(c=>['domains/'+c.id,...c.segments.map(s=>'domains/'+c.id+'/'+s.id)]),...docs.map(d=>d.route.replace(/\/$/,''))];
+  return routes.map(page=>({params:{page}}));
 }
+
 const page=Astro.params.page,doc=docs.find(d=>d.route===page+'/');
 const [,domainId,segmentId]=page.split('/');
 const topic=page.startsWith('topics/')?topicGraph.nodes.find(n=>n.id===page.split('/')[1]):null;
@@ -20,18 +22,26 @@ const byId=new Map(docs.map(d=>[d.id,d]));
 const visible=docs.filter(d=>topic?topic.concepts.includes(d.id):segment?d.segments.includes(domainId+'/'+segmentId):domain?d.cluster===domainId:true);
 const point=(id)=>graph.nodes.find(n=>n.id===id);
 ---
-<Base title={title}>{doc?<article data-pagefind-body data-document={doc.id} data-revision={doc.revision}>
-<nav aria-label="Breadcrumb"><a href={url('library/')}>Library</a>{doc.cluster&&<a data-pagefind-filter="cluster" href={url('domains/'+doc.cluster+'/')}>{doc.cluster}</a>}{doc.segments.map((s,i)=><a data-pagefind-filter="segment" href={url('domains/'+s+'/')}>{i?'Also in · ':''}{s.split('/')[1]}</a>)}</nav>
-<h1 data-pagefind-weight="10">{title}</h1><p data-pagefind-weight="5">{doc.summary}</p><small>{doc.status} · {doc.evidence} · {Math.max(1,Math.ceil(entry.body.split(/\s+/).length/200))} min read</small>
-<div class="actions" data-pagefind-ignore>{['Read','Understood','Unread','Bookmark','Copy link'].map(s=><button data-action={s}>{s}</button>)}<output id="feedback" aria-live="polite"></output></div>
-<Content/>{doc.steps.length>0&&<p data-steps={JSON.stringify(doc.steps)}></p>}
-{[['Prerequisites',doc.prerequisites],['Related',Array.from(new Set([...doc.links,...doc.backlinks])).slice(0,8)],['Where this fits',docs.filter(d=>d.id!==doc.id&&d.segments[0]&&d.segments[0]===doc.segments[0]).slice(0,5).map(d=>d.id)]].map(([label,ids])=>ids.length>0&&<section><h2>{label}</h2><ul>{ids.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a></li>)}</ul></section>)}
-{doc.references?.length>0&&<section><h2>References</h2>{doc.references.map(r=><p><a href={r.url}>{r.title}</a></p>)}</section>}
-<section><h2>Concept graph</h2><p>Direct prerequisites and related terms for this concept.</p>
-<svg viewBox="-350 -250 700 500" role="group" aria-label="Document relationships">{graph.edges.map(e=><line class={Math.max(point(e.source).hop,point(e.target).hop)===2?'hop2':''} x1={point(e.source).x} y1={point(e.source).y} x2={point(e.target).x} y2={point(e.target).y} stroke="currentColor" stroke-dasharray={e.type==='link'?'4 3':undefined}/>)}{graph.nodes.map(n=><a class={n.hop===2?'hop2':''} href={url(byId.get(n.id).route)}><title>{byId.get(n.id).title} · {byId.get(n.id).segments.join(', ')}</title><circle cx={n.x} cy={n.y} r={n.hop?9:14} fill="var(--accent)"/></a>)}</svg>
-<details><summary>Graph as a list</summary><ul>{graph.nodes.map(n=><li><a href={url(byId.get(n.id).route)}>{byId.get(n.id).title}</a> · {byId.get(n.id).segments.join(', ')}</li>)}</ul></details><p><a href={url('topics/design/')}>Browse high level topic map</a></p></section></article>:
+<Base title={title}>{doc?<article class={doc.type==='concept'?'concept-page':'document-page'} data-pagefind-body data-document={doc.id} data-revision={doc.revision}>
+  <nav aria-label="Breadcrumb"><a href={url('library/')}>Library</a>{doc.cluster&&<a data-pagefind-filter="cluster" href={url('domains/'+doc.cluster+'/')}>{doc.cluster}</a>}{doc.segments.map((s,i)=><a data-pagefind-filter="segment" href={url('domains/'+s+'/')}>{i?'Also in · ':''}{s.split('/')[1]}</a>)}</nav>
+  <h1 data-pagefind-weight="10">{title}</h1>
+  {doc.type==='concept'?<><aside class="concept-definition" aria-label="Definition"><p class="section-kicker">The idea</p><p data-pagefind-weight="5">{doc.summary}</p></aside>{doc.example&&<aside class="concept-example" aria-label="Example"><p class="section-kicker">Example</p><p data-pagefind-weight="4">{doc.example}</p></aside>}</>:<p data-pagefind-weight="5">{doc.summary}</p>}
+  <div class="document-meta"><span>{doc.status}</span><span>{doc.evidence}</span><span>{Math.max(1,Math.ceil(entry.body.split(/\s+/).length/200))} min read</span></div>
+  <div class="actions" data-pagefind-ignore>{['Read','Understood','Unread','Bookmark','Copy link'].map(s=><button data-action={s}>{s}</button>)}<output id="feedback" aria-live="polite"></output></div>
+  {doc.type==='concept'?<details class="concept-explanation"><summary><span>Read the full explanation</span><small>Examples, nuances and limitations</small></summary><div class="concept-copy"><Content/></div></details>:<div class="document-copy"><Content/></div>}
+  {doc.steps.length>0&&<p data-steps={JSON.stringify(doc.steps)}></p>}
+  <details class={doc.type==='concept'?'concept-resources':'document-resources'}><summary>Related reading, references and map</summary>
+    {[['Prerequisites',doc.prerequisites],['Related',Array.from(new Set([...doc.links,...doc.backlinks])).slice(0,8)],['Where this fits',docs.filter(d=>d.id!==doc.id&&d.segments[0]&&d.segments[0]===doc.segments[0]).slice(0,5).map(d=>d.id)]].map(([label,ids])=>ids.length>0&&<section><h2>{label}</h2><ul>{ids.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a></li>)}</ul></section>)}
+    {doc.references?.length>0&&<section><h2>References</h2>{doc.references.map(r=><p><a href={r.url}>{r.title}</a></p>)}</section>}
+    <section><h2>Concept graph</h2><p>Direct prerequisites and related terms for this concept.</p>
+      <svg viewBox="-350 -250 700 500" role="group" aria-label="Document relationships">{graph.edges.map(e=><line class={Math.max(point(e.source).hop,point(e.target).hop)===2?'hop2':''} x1={point(e.source).x} y1={point(e.source).y} x2={point(e.target).x} y2={point(e.target).y} stroke="currentColor" stroke-dasharray={e.type==='link'?'4 3':undefined}/>)}{graph.nodes.map(n=><a class={n.hop===2?'hop2':''} href={url(byId.get(n.id).route)}><title>{byId.get(n.id).title} · {byId.get(n.id).segments.join(', ')}</title><circle cx={n.x} cy={n.y} r={n.hop?9:14} fill="var(--accent)"/></a>)}</svg>
+      <details><summary>Graph as a list</summary><ul>{graph.nodes.map(n=><li><a href={url(byId.get(n.id).route)}>{byId.get(n.id).title}</a> · {byId.get(n.id).segments.join(', ')}</li>)}</ul></details><p><a href={url('topics/design/')}>Browse high level topic map</a></p>
+    </section>
+  </details>
+</article>:
 <section><h1>{title}</h1>
-{topic&&<><p>Browse individual concepts in this topic.</p><ul>{topic.concepts.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a> — {byId.get(id).summary}</li>)}</ul></>}
-{page==='map'||page==='domains'?domains.map(c=><details open><summary><a href={url('domains/'+c.id+'/')}>{c.name}</a> · {c.count}</summary>{c.segments.map(s=><details><summary><a href={url('domains/'+c.id+'/'+s.id+'/')}>{s.name}</a> · {s.count}</summary><ul>{docs.filter(d=>d.segments.includes(c.id+'/'+s.id)).map(d=><li><a href={url(d.route)}>{d.title}</a></li>)}</ul></details>)}</details>):<>
-{domain&&<nav>{domain.segments.map(s=><a href={url('domains/'+domain.id+'/'+s.id+'/')}>{s.name} · {s.count}</a>)}</nav>}
-<div class="grid">{visible.map(d=><div class="card" data-row={d.id} data-revision={d.revision} data-created={d.created} data-updated={d.updated}><small>{d.type}</small><h3><a href={url(d.route)}>{d.title}</a></h3><p>{d.summary}</p></div>)}</div></>}</section>}</Base>
+  {topic&&<><p>Browse individual concepts in this topic.</p><ul>{topic.concepts.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a> — {byId.get(id).summary}</li>)}</ul></>}
+  {page==='map'||page==='domains'?domains.map(c=><details open><summary><a href={url('domains/'+c.id+'/')}>{c.name}</a> · {c.count}</summary>{c.segments.map(s=><details><summary><a href={url('domains/'+c.id+'/'+s.id+'/')}>{s.name}</a> · {s.count}</summary><ul>{docs.filter(d=>d.segments.includes(c.id+'/'+s.id)).map(d=><li><a href={url(d.route)}>{d.title}</a></li>)}</ul></details>)}</details>):<>
+  {domain&&<nav>{domain.segments.map(s=><a href={url('domains/'+domain.id+'/'+s.id+'/')}>{s.name} · {s.count}</a>)}</nav>}
+  <div class="grid">{visible.map(d=><div class="card" data-row={d.id} data-revision={d.revision} data-created={d.created} data-updated={d.updated}><small>{d.type}</small><h3><a href={url(d.route)}>{d.title}</a></h3><p>{d.summary}</p></div>)}</div></>}
+</section>}</Base>

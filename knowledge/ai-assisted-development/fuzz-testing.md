@@ -2,6 +2,7 @@
 id: fuzz-testing
 title: "Fuzz testing"
 summary: "Explore unexpected inputs and execution paths."
+example: "Send varied malformed payment requests to a decoder; every rejected request must leave the ledger unchanged."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

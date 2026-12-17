@@ -2,6 +2,7 @@
 id: gepa-and-jepa
 title: "GEPA and JEPA"
 summary: "Distinguish reflective text optimization from prediction in representation space."
+example: "Use GEPA-style feedback to revise a prompt; use JEPA-style learning to predict a representation from an input."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

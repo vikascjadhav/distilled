@@ -2,6 +2,7 @@
 id: agent-harness-and-feedback-loop
 title: Agent harness and feedback loop
 summary: The tools, context, checks, and control flow that let an agent act, observe results, and revise or hand off work.
+example: "An agent receives a task, tools, and tests; test output guides another attempt or a handoff to a person."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

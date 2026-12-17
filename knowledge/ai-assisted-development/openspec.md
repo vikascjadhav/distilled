@@ -2,6 +2,7 @@
 id: openspec
 title: "OpenSpec"
 summary: "Capture requirements and proposed changes before implementation."
+example: "Before changing retry behavior, write down what counts as an accepted payment and who approves the no-duplicate-debit invariant."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

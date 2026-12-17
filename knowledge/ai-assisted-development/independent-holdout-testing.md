@@ -2,6 +2,7 @@
 id: independent-holdout-testing
 title: "Independent holdout testing"
 summary: "Keep release scenarios outside the implementation agent’s feedback loop."
+example: "Keep concurrent retries after lost acknowledgments in a release-only scenario the implementation agent cannot inspect or change."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

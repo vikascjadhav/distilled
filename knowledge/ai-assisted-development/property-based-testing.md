@@ -2,6 +2,7 @@
 id: property-based-testing
 title: "Property-based testing"
 summary: "Generate inputs and shrink failing cases for a general property."
+example: "Generate retry sequences with varied payment keys and delivery order; require each key to map to at most one debit."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

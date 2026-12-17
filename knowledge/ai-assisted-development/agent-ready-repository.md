@@ -2,6 +2,7 @@
 id: agent-ready-repository
 title: Agent-ready repository
 summary: A repository that makes an agent’s relevant context, boundaries, and checks easy to find and run.
+example: "For a Java service, give the agent a module map, ownership notes, synthetic event fixtures, and one command to run the checks."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

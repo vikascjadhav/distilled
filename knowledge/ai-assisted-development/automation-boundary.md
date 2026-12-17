@@ -2,6 +2,7 @@
 id: automation-boundary
 title: Automation boundary
 summary: A context-specific decision about which agent actions can run automatically, need a human gate, or remain human-owned.
+example: "Allow a reversible, independently checked update to run automatically; route exceptions to review and keep high-impact choices with a person."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

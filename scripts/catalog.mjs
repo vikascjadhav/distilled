@@ -13,7 +13,8 @@ export function parseDoc(text,file) {
   const section=prose.split(/^## Path\s*$/m)[1]?.split(/^#{1,2} /m)[0]??'';
   const steps=[...section.matchAll(/^\s*\d+\.\s+\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/gm)].map(m=>m[1]);
   const {title,summary,aliases=[],prerequisites=[],segments=[],evidence='established'}=d;
-  const revision=createHash('sha256').update(JSON.stringify({title,summary,aliases:[...aliases].sort(),prerequisites:[...prerequisites].sort(),evidence,body})).digest('hex').slice(0,12);
+  const {example}=d;
+  const revision=createHash('sha256').update(JSON.stringify({title,summary,example,aliases:[...aliases].sort(),prerequisites:[...prerequisites].sort(),evidence,body})).digest('hex').slice(0,12);
   const [root,cluster]=file.split('/'), type=roots[root];
   return {...d,type,path:file,route:routes[type]+'/'+d.id+'/',cluster:root==='knowledge'?cluster:null,aliases,prerequisites,segments,evidence,revision,links,steps,backlinks:[]};
 }

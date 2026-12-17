@@ -2,6 +2,7 @@
 id: verifiers
 title: "Verifiers"
 summary: "Check whether an individual outcome meets a stated criterion."
+example: "Make the service return success twice while the processor records two debits; check whether the verifier catches the mismatch."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

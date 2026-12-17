@@ -2,6 +2,7 @@
 id: mutation-testing
 title: "Mutation testing"
 summary: "Introduce artificial defects and measure which tests detect them."
+example: "Remove the duplicate-key check in a test copy; the test suite should catch the resulting duplicate debit."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

@@ -2,6 +2,7 @@
 id: invariant-testing
 title: "Invariant testing"
 summary: "Check a condition after each relevant state transition."
+example: "Lose an acknowledgment after a debit, restart the service, and redeliver the request; inspect the downstream ledger for a duplicate."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17

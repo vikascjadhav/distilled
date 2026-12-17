@@ -5,6 +5,7 @@ const schema = z.object({
   id: z.string().max(64).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   title: z.string().min(1),
   summary: z.string().min(1).refine(value => value.trim().split(/\s+/).length <= 30),
+  example: z.string().min(1).max(280).optional(),
   status: z.enum(['draft', 'needs-review', 'verified']),
   created: z.coerce.date(),
   updated: z.coerce.date(),

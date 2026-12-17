@@ -2,6 +2,7 @@
 id: formal-verification
 title: "Formal verification"
 summary: "Check a precise claim about a design under explicit assumptions."
+example: "Model a payment flow and check a claim such as ‘one accepted payment causes at most one debit’ under explicit retry assumptions."
 status: draft
 created: 2026-12-17
 updated: 2026-12-17
