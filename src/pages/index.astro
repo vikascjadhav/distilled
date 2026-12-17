@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';import {docs,domains,url} from '../lib/library';
+const concepts=docs.filter(d=>d.type==='concept');
+---
+<Base title="Knowledge library"><p class="meta">Knowledge library · {concepts.length} concepts</p><h1>Agentic software engineering</h1><p>Evaluation, verification and release assurance for software built with agents.</p>
+<h2>Start here</h2><div class="grid">{docs.filter(d=>d.type!=='concept').slice(0,4).map(d=><div class="card"><small>{d.type}</small><h3><a href={url(d.route)}>{d.title}</a></h3><p>{d.summary}</p></div>)}</div>
+<h2>Explore domains</h2>{domains.slice(0,6).map(c=><a href={url('domains/'+c.id+'/')}>{c.name} · {c.count}</a>)}
+<h2>Concepts</h2><div class="grid">{concepts.slice(0,6).map(d=><div class="card"><a href={url(d.route)}>{d.title}</a><p>{d.summary}</p></div>)}</div><a href={url('library/')}>View all documents</a>
+<h2>Your reading</h2><nav>{['unread','updated','bookmarked','read','new','materially-updated'].map(s=><a href={url('library/?view='+s)}>{s}</a>)}</nav></Base>

@@ -1,0 +1,5 @@
+name: AI-assisted development
+description: Engineering methods for systems built with agents.
+segments:
+  - id: verification
+    name: Verification

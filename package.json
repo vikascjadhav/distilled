@@ -1,0 +1,35 @@
+{
+  "name": "distilled",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "^7.5.2",
+    "d3-force": "3.0.1",
+    "gray-matter": "^4.0.3",
+    "mermaid": "13.0.0",
+    "pagefind": "1.6.0",
+    "tailwindcss": "4.3.5",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "markdownlint-cli2": "^0.24.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "manifest": "node scripts/manifest.mjs",
+    "build": "node scripts/manifest.mjs && astro build && pagefind --site dist",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "predev": "node scripts/manifest.mjs",
+    "dev:search": "npm run build && astro preview",
+    "test": "vitest run tests/catalog.test.mjs"
+  }
+}

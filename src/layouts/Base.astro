@@ -1,0 +1,9 @@
+---
+import '../styles/site.css';
+import {url} from '../lib/library';
+const {title}=Astro.props;
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content={import.meta.env.DISTILLED_INDEXABLE==='true'?'index,follow':'noindex'}/><title>{title} | distilled</title></head>
+<body data-base={url()}><header><a href={url()}><strong>distilled</strong></a><nav aria-label="Library"><a href={url('library/')}>Library</a><a href={url('map/')}>Map</a><button id="open-search">Search <small>Ctrl K</small></button></nav></header><main><slot/></main>
+<dialog id="search"><form method="dialog"><button>Close</button></form><h2>Search the library</h2><input id="query" type="search" aria-label="Search terms" placeholder="Title, alias or phrase"/><select id="cluster" aria-label="Cluster"><option value="">All clusters</option></select><select id="segment" aria-label="Segment"><option value="">All segments</option></select><select id="level" aria-label="Level"><option value="">All levels</option></select><select id="reading" aria-label="Reading state">{['all','unread','read','understood','bookmarked','updated'].map(s=><option>{s}</option>)}</select>{import.meta.env.DEV&&<p>Development search uses titles and summaries. Run npm run dev:search for full text.</p>}<ul id="results" aria-live="polite"></ul></dialog>
+<script>import '../lib/client';</script></body></html>
