@@ -1,22 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import {docs,domains,url} from '../lib/library';
+import {docs,domains,url,topicGraph} from '../lib/library';
 import {getEntry,render} from 'astro:content';
 import fs from 'node:fs';
 export function getStaticPaths(){
- const pages=['library','map','domains',...domains.flatMap(c=>['domains/'+c.id,...c.segments.map(s=>'domains/'+c.id+'/'+s.id)]),...docs.map(d=>d.route.replace(/\/$/,''))];
+ const pages=['library','map','domains',...topicGraph.nodes.map(n=>'topics/'+n.id),...domains.flatMap(c=>['domains/'+c.id,...c.segments.map(s=>'domains/'+c.id+'/'+s.id)]),...docs.map(d=>d.route.replace(/\/$/,''))];
  return pages.map(page=>({params:{page}}));
 }
 const page=Astro.params.page,doc=docs.find(d=>d.route===page+'/');
 const [,domainId,segmentId]=page.split('/');
+const topic=page.startsWith('topics/')?topicGraph.nodes.find(n=>n.id===page.split('/')[1]):null;
 const domain=domains.find(c=>c.id===domainId),segment=domain?.segments.find(s=>s.id===segmentId);
-const title=doc?.title||segment?.name||domain?.name||({map:'Knowledge map',domains:'Domains',library:'Library'})[page];
+const title=doc?.title||segment?.name||domain?.name||topic?.label||({map:'Knowledge map',domains:'Domains',library:'Library'})[page];
 const collection=doc&&({'concept':'concepts','learning-path':'paths','synthesis':'syntheses'})[doc.type];
 const entry=doc&&await getEntry(collection,doc.id);
 const Content=entry&&(await render(entry)).Content;
 const graph=doc&&JSON.parse(fs.readFileSync('generated/graph/'+doc.id+'.json','utf8'));
 const byId=new Map(docs.map(d=>[d.id,d]));
-const visible=docs.filter(d=>segment?d.segments.includes(domainId+'/'+segmentId):domain?d.cluster===domainId:true);
+const visible=docs.filter(d=>topic?topic.concepts.includes(d.id):segment?d.segments.includes(domainId+'/'+segmentId):domain?d.cluster===domainId:true);
 const point=(id)=>graph.nodes.find(n=>n.id===id);
 ---
 <Base title={title}>{doc?<article data-pagefind-body data-document={doc.id} data-revision={doc.revision}>
@@ -26,10 +27,11 @@ const point=(id)=>graph.nodes.find(n=>n.id===id);
 <Content/>{doc.steps.length>0&&<p data-steps={JSON.stringify(doc.steps)}></p>}
 {[['Prerequisites',doc.prerequisites],['Related',Array.from(new Set([...doc.links,...doc.backlinks])).slice(0,8)],['Where this fits',docs.filter(d=>d.id!==doc.id&&d.segments[0]&&d.segments[0]===doc.segments[0]).slice(0,5).map(d=>d.id)]].map(([label,ids])=>ids.length>0&&<section><h2>{label}</h2><ul>{ids.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a></li>)}</ul></section>)}
 {doc.references?.length>0&&<section><h2>References</h2>{doc.references.map(r=><p><a href={r.url}>{r.title}</a></p>)}</section>}
-<section><h2>Knowledge graph</h2><input id="hops" type="checkbox"/><label for="hops"> Include second-degree connections</label>
+<section><h2>Concept graph</h2><p>Direct prerequisites and related terms for this concept.</p>
 <svg viewBox="-350 -250 700 500" role="group" aria-label="Document relationships">{graph.edges.map(e=><line class={Math.max(point(e.source).hop,point(e.target).hop)===2?'hop2':''} x1={point(e.source).x} y1={point(e.source).y} x2={point(e.target).x} y2={point(e.target).y} stroke="currentColor" stroke-dasharray={e.type==='link'?'4 3':undefined}/>)}{graph.nodes.map(n=><a class={n.hop===2?'hop2':''} href={url(byId.get(n.id).route)}><title>{byId.get(n.id).title} · {byId.get(n.id).segments.join(', ')}</title><circle cx={n.x} cy={n.y} r={n.hop?9:14} fill="var(--accent)"/></a>)}</svg>
-<details><summary>Graph as a list</summary><ul>{graph.nodes.map(n=><li><a href={url(byId.get(n.id).route)}>{byId.get(n.id).title}</a> · {byId.get(n.id).segments.join(', ')}</li>)}</ul></details></section></article>:
-<section><h1>{title}</h1>{page==='library'&&<div class="actions"><button id="export">Export reading state</button><label>Import reading state <input type="file" id="import" accept="application/json"/></label><output id="feedback"></output></div>}
+<details><summary>Graph as a list</summary><ul>{graph.nodes.map(n=><li><a href={url(byId.get(n.id).route)}>{byId.get(n.id).title}</a> · {byId.get(n.id).segments.join(', ')}</li>)}</ul></details><p><a href={url('topics/design/')}>Browse high level topic map</a></p></section></article>:
+<section><h1>{title}</h1>
+{topic&&<><p>Browse individual concepts in this topic.</p><ul>{topic.concepts.map(id=><li><a href={url(byId.get(id).route)}>{byId.get(id).title}</a> — {byId.get(id).summary}</li>)}</ul></>}
 {page==='map'||page==='domains'?domains.map(c=><details open><summary><a href={url('domains/'+c.id+'/')}>{c.name}</a> · {c.count}</summary>{c.segments.map(s=><details><summary><a href={url('domains/'+c.id+'/'+s.id+'/')}>{s.name}</a> · {s.count}</summary><ul>{docs.filter(d=>d.segments.includes(c.id+'/'+s.id)).map(d=><li><a href={url(d.route)}>{d.title}</a></li>)}</ul></details>)}</details>):<>
 {domain&&<nav>{domain.segments.map(s=><a href={url('domains/'+domain.id+'/'+s.id+'/')}>{s.name} · {s.count}</a>)}</nav>}
 <div class="grid">{visible.map(d=><div class="card" data-row={d.id} data-revision={d.revision} data-created={d.created} data-updated={d.updated}><small>{d.type}</small><h3><a href={url(d.route)}>{d.title}</a></h3><p>{d.summary}</p></div>)}</div></>}</section>}</Base>

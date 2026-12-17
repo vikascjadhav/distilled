@@ -10,6 +10,15 @@ save('search-lookup',docs.map(({id,title,summary,aliases,cluster,segments,level,
 save('stats',{documents:docs.length,concepts:docs.filter(d=>d.type==='concept').length});
 save('structure',domains.map(c=>({...c,count:docs.filter(d=>d.cluster===c.id).length,segments:(c.segments??[]).map(s=>({...s,count:docs.filter(d=>d.segments.includes(c.id+'/'+s.id)).length}))})));
 const edges=docs.flatMap(d=>[['prerequisite',d.prerequisites],['link',d.links]].flatMap(([type,ids])=>ids.map(target=>({source:d.id,target,type}))));
+// Topic links are editorial declarations in the synthesis, so broad terms never become accidental edges.
+const topics=[
+ {id:'design',label:'Requirements and design',concepts:['openspec','formal-verification','tla-plus']},
+ {id:'testing',label:'Implementation testing',concepts:['invariant-testing','property-based-testing','fuzz-testing','mutation-testing']},
+ {id:'assurance',label:'Independent assurance',concepts:['verifiers','independent-holdout-testing','agent-evaluation']},
+ {id:'release',label:'Production verification',concepts:['canary-verification']}
+].map(topic=>({...topic,concepts:topic.concepts.filter(id=>docs.some(d=>d.id===id))}));
+const topicEdges=[['design','testing','specification guides test design'],['testing','assurance','independent checks challenge implementation tests'],['assurance','release','release evidence informs rollout']].map(([source,target,label])=>({source,target,label}));
+save('graph/topics',{nodes:topics,edges:topicEdges});
 for(const d of docs){
  const hops=new Map([[d.id,0]]);
  for(const hop of [1,2]){
