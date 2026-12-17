@@ -29,25 +29,25 @@ article[data-document] h1{max-width:18ch;margin:.65rem 0 1.2rem;font-size:clamp(
   --orb-color: #82c7a1;
   width: 25%; left: 12%; top: 9%;
   --x: 12%; --y: 11%;
-  --float: arc 9s;
+  --float: arc 4.5s;
 }
 .home-orb--sun {
   --orb-color: #f5c75b;
   width: 21%; right: 14%; top: 6%;
   --x: -15%; --y: 16%;
-  --float: rise 7s;
+  --float: rise 3.5s;
 }
 .home-orb--sky {
   --orb-color: #78a6e8;
   width: 28%; right: 7%; bottom: 7%;
   --x: -11%; --y: -10%;
-  --float: ellipse 12s;
+  --float: ellipse 6s;
 }
 .home-orb--clay {
   --orb-color: #f08068;
   width: 22%; left: 7%; bottom: 10%;
   --x: 16%; --y: -13%;
-  --float: arc 10s reverse;
+  --float: arc 5s reverse;
 }
 .home-orb--mint {
   --orb-color: #c4e5d2;
@@ -55,9 +55,9 @@ article[data-document] h1{max-width:18ch;margin:.65rem 0 1.2rem;font-size:clamp(
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-orb:not(.home-orb--mint) {
-    animation: gather 12s ease-in-out infinite, var(--float) ease-in-out infinite;
+    animation: gather 6s ease-in-out infinite, var(--float) ease-in-out infinite;
   }
-  .home-orb--mint { animation: pulse-mint 6s ease-in-out infinite; }
+  .home-orb--mint { animation: pulse-mint 3s ease-in-out infinite; }
 }
 @keyframes gather {
   42%, 55% { translate: var(--x) var(--y); }
