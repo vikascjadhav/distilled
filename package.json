@@ -25,6 +25,9 @@
   },
   "scripts": {
     "manifest": "node scripts/manifest.mjs",
+    "find": "node scripts/find.mjs",
+    "new": "node scripts/new.mjs",
+    "stamp": "node scripts/stamp.mjs",
     "build": "node scripts/manifest.mjs && astro build && pagefind --site dist",
     "dev": "astro dev",
     "preview": "astro preview",
