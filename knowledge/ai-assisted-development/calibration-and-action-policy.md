@@ -3,9 +3,11 @@ id: calibration-and-action-policy
 title: Calibration and action policy
 summary: Calibration measures confidence reliability; an action policy separately decides what actions that evidence permits.
 example: "Among enough predictions labeled 80% confident, check whether about 80% are correct; a separate policy decides which actions that evidence permits."
+aliases: [Calibration]
+segments: [ai-assisted-development/verification]
 status: draft
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 references:
   - title: "On Calibration of Modern Neural Networks"
     url: https://proceedings.mlr.press/v70/guo17a.html

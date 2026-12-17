@@ -3,3 +3,5 @@ description: Engineering methods for systems built with agents.
 segments:
   - id: verification
     name: Verification
+  - id: agents
+    name: Agentic systems

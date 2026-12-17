@@ -1,0 +1,9 @@
+name: Language models
+description: How models learn, represent information and generate answers.
+segments:
+  - id: training
+    name: Training and reasoning
+  - id: architecture
+    name: Architecture
+  - id: inference
+    name: Inference
